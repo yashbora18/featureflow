@@ -72,6 +72,36 @@ function FlagForm({
 
       setEnvironments(data);
 
+      // Only for NEW flags: make sure environment_id is a real one
+      if (!flag) {
+
+        setFormData((prev) => {
+
+          const isValid = data.some(
+            (env) =>
+              Number(env.id) ===
+              Number(prev.environment_id)
+          );
+
+          if (isValid || data.length === 0) {
+            return prev;
+          }
+
+          const preferred =
+            data.find(
+              (env) =>
+                env.name === "Development"
+            ) || data[0];
+
+          return {
+            ...prev,
+            environment_id: preferred.id,
+          };
+
+        });
+
+      }
+
     } catch (error) {
 
       console.error(
@@ -316,7 +346,7 @@ function FlagForm({
         owner_team: "",
 
         environment_id:
-          environmentId || 1,
+          formData.environment_id,
 
       });
 
