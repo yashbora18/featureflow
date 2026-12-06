@@ -17,6 +17,93 @@ import "./AuditLogs.css";
 
 
 
+// ============================
+// TIME HELPERS (IST)
+// ============================
+
+// The server sends times in UTC without a time zone,
+// for example "2026-12-06 04:04:29".
+// We read them as UTC and show them in India time.
+
+const APP_TIME_ZONE = "Asia/Kolkata";
+
+
+function parseServerTime(timestamp){
+
+if(!timestamp){
+
+return null;
+
+}
+
+
+let value = String(timestamp)
+.trim()
+.replace(" ","T");
+
+
+// add "Z" (UTC) when there is no time zone at the end
+if(!/(Z|[+-]\d{2}:?\d{2})$/.test(value)){
+
+value += "Z";
+
+}
+
+
+const date = new Date(value);
+
+
+return isNaN(date.getTime()) ? null : date;
+
+}
+
+
+
+function formatDateTime(timestamp,language){
+
+const date = parseServerTime(timestamp);
+
+
+if(!date){
+
+return String(timestamp ?? "");
+
+}
+
+
+return date.toLocaleString(
+language,
+{ timeZone: APP_TIME_ZONE }
+);
+
+}
+
+
+
+// returns "YYYY-MM-DD" in India time (used by the date filter)
+
+function getLocalDateString(timestamp){
+
+const date = parseServerTime(timestamp);
+
+
+if(!date){
+
+return String(timestamp ?? "").split(" ")[0];
+
+}
+
+
+return date.toLocaleDateString(
+"en-CA",
+{ timeZone: APP_TIME_ZONE }
+);
+
+}
+
+
+
+
 function AuditLogs({ environment }) {
 
 
@@ -216,7 +303,7 @@ log.flag_key===selectedFlag;
 
 
 const logDate =
-log.timestamp.split(" ")[0];
+getLocalDateString(log.timestamp);
 
 
 
@@ -664,10 +751,8 @@ paginatedLogs.map((log)=>(
 <td>
 
 {
-new Date(
-log.timestamp
-)
-.toLocaleString(
+formatDateTime(
+log.timestamp,
 i18n.language
 )
 }
@@ -1034,10 +1119,8 @@ selectedLog.action
 {" "}
 
 {
-new Date(
-selectedLog.timestamp
-)
-.toLocaleString(
+formatDateTime(
+selectedLog.timestamp,
 i18n.language
 )
 }
