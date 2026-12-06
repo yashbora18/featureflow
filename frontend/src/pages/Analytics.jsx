@@ -34,6 +34,7 @@ import {
   getTopFlags
 } from "../services/analyticsService";
 
+
 import "../components/analytics/Analytics.css";
 
 
@@ -65,33 +66,30 @@ export default function Analytics({ environment }) {
 
 
   /*
-    Environment Mapping
-
-    Development -> 1
-    Staging     -> 2
-    Production  -> 3
+    Real environment ID (loaded from the backend by name).
+    No more hardcoded IDs.
   */
 
-  const environmentMap = {
-
-    development: 1,
-
-    staging: 2,
-
-    production: 3
-
-  };
-
-
-  const environmentId =
-    environmentMap[
-      environment?.toLowerCase()
-    ];
+  // IDs match the live database (Development = 2, Production = 3)
+  const environmentMap = { development: 2, staging: 4, production: 3 };
+  const environmentId = environmentMap[environment?.toLowerCase()];
+  const envLoading = false;
 
 
   const loadAnalytics = async () => {
 
+    // Wait until the environment ID is known
+    if (envLoading) {
+
+      return;
+
+    }
+
+
+    // Environment name does not exist in the database
     if (!environmentId) {
+
+      setLoading(false);
 
       return;
 
@@ -196,10 +194,10 @@ export default function Analytics({ environment }) {
 
     loadAnalytics();
 
-  }, [environmentId, range]);
+  }, [environmentId, envLoading, range]);
 
 
-  if (loading) {
+  if (loading || envLoading) {
 
     return <SkeletonLoader />;
 

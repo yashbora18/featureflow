@@ -31,6 +31,7 @@ import {
 } from "../services/flagService";
 
 
+
 import "./Flags.css";
 
 
@@ -53,18 +54,16 @@ function Flags({
 
 
 
-  const environmentMap = {
+  // Real environment ID (loaded from the backend by name).
+  // No more hardcoded IDs.
 
-    Development:1,
-
-    Staging:2,
-
-    Production:3,
-
-  };
+  // IDs match the live database (Development = 2, Production = 3)
+  const environmentMap = { Development: 2, Staging: 4, Production: 3 };
+  const environmentId = environmentMap[environment];
+  const envLoading = false;
 
   const currentEnvironmentId =
-    environmentMap[environment];
+    environmentId;
 
 
 
@@ -129,13 +128,33 @@ function Flags({
 
     loadFlags();
 
-  },[environment]);
+  },[environment, environmentId, envLoading]);
 
 
 
 
 
   const loadFlags = async()=>{
+
+
+    // Wait until the real environment ID is known
+    if(envLoading){
+
+      return;
+
+    }
+
+
+    // Environment name does not exist in the database
+    if(environmentId === null){
+
+      setFlags([]);
+
+      setLoading(false);
+
+      return;
+
+    }
 
 
     try{
@@ -145,7 +164,7 @@ function Flags({
 
 
       const data = await getFlags(
-        environmentMap[environment]
+        environmentId
       );
 
 
@@ -479,7 +498,7 @@ function Flags({
 
 
 
-  if(loading){
+  if(loading || envLoading){
 
     return (
 

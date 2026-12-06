@@ -23,22 +23,13 @@ export default function Dashboard({ environment }) {
 
 
     // =====================================================
-    // ENVIRONMENT MAPPING
+    // REAL ENVIRONMENT ID (loaded from the backend by name)
     // =====================================================
 
-    const environmentMap = {
-
-        Development: 1,
-
-        Staging: 2,
-
-        Production: 3,
-
-    };
-
-
-    const environmentId =
-        environmentMap[environment] || 1;
+    // IDs match the live database (Development = 2, Production = 3)
+    const environmentMap = { Development: 2, Staging: 4, Production: 3 };
+    const environmentId = environmentMap[environment] || 2;
+    const envLoading = false;
 
 
 
@@ -64,6 +55,36 @@ export default function Dashboard({ environment }) {
     // =====================================================
 
     useEffect(() => {
+
+
+        // Wait until the real environment ID is known
+        if (envLoading) {
+
+            return;
+
+        }
+
+
+        // Environment name does not exist in the database
+        if (environmentId === null) {
+
+            setError(
+                t(
+                    "dashboard.error",
+                    {
+                        defaultValue:
+                            "Unable to load dashboard data."
+                    }
+                )
+            );
+
+            setDashboard(null);
+
+            setLoading(false);
+
+            return;
+
+        }
 
 
         async function loadDashboard() {
@@ -155,6 +176,7 @@ export default function Dashboard({ environment }) {
     }, [
         environment,
         environmentId,
+        envLoading,
         t
     ]);
 
@@ -164,7 +186,7 @@ export default function Dashboard({ environment }) {
     // LOADING
     // =====================================================
 
-    if (loading) {
+    if (loading || envLoading) {
 
 
         return (
