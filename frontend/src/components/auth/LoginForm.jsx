@@ -312,7 +312,7 @@ export default function LoginForm({ onSignup }) {
               }
               value={form.password}
               onChange={handleChange}
-              autoComplete="current-password"
+              autoComplete="new-password"
             />
 
             <button
