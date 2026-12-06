@@ -52,6 +52,8 @@
 
 }
 
+/* Light mode */
+
 .shimmer{
 
     background:linear-gradient(
@@ -59,6 +61,22 @@
         #f1f5f9 25%,
         #e2e8f0 50%,
         #f1f5f9 75%
+    );
+
+    background-size:200% 100%;
+
+    animation:shimmer 1.5s infinite;
+}
+
+/* Dark mode (the app adds the "dark" class to <html>) */
+
+html.dark .loading-page .shimmer{
+
+    background:linear-gradient(
+        90deg,
+        #1e293b 25%,
+        #334155 50%,
+        #1e293b 75%
     );
 
     background-size:200% 100%;
